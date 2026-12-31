@@ -1,0 +1,62 @@
+name: ReactJS CI - S3 Manager
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "react-s3-manager/**"
+      - ".github/workflows/react-s3-manager-build.yml"
+
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "react-s3-manager/**"
+      - ".github/workflows/react-s3-manager-build.yml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ReactJS Application
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: react-s3-manager
+
+    steps:
+
+      # Step 1: Checkout repository
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # Step 2: Setup Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: react-s3-manager/package-lock.json
+
+      # Step 3: Install dependencies
+      - name: Install Dependencies
+        run: npm ci
+
+      # Step 4: Build ReactJS application
+      - name: Build React Application
+        run: npm run build
+
+      # Step 5: Upload build artifacts
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: react-s3-manager-build
+          path: |
+            react-s3-manager/dist/
+            react-s3-manager/build/
+          if-no-files-found: error
