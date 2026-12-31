@@ -23,7 +23,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: aws-connecter
